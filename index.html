@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celengan Digital - Dompet & DANA</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-dana: #0ea5e9;
+            --accent-dompet: #10b981;
+            --accent-goal: #8b5cf6;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .total-box {
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .total-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .total-amount {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 8px 0;
+            color: #38bdf8;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mini-card {
+            background-color: var(--card-bg);
+            padding: 16px;
+            border-radius: 14px;
+            border-left: 4px solid gray;
+        }
+
+        .mini-card.dompet { border-left-color: var(--accent-dompet); }
+        .mini-card.dana { border-left-color: var(--accent-dana); }
+
+        .mini-card span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .mini-card strong {
+            font-size: 1.15rem;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Progress Bar Goal */
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .goal-header h3 {
+            font-size: 1rem;
+        }
+
+        .btn-small {
+            background: #334155;
+            color: var(--text-main);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-small:hover { background: #475569; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #334155;
+            border-radius: 99px;
+            height: 14px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-goal), #ec4899);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .goal-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Form Input */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background-color: #0f172a;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-dana);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-dompet);
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-submit:hover { opacity: 0.9; }
+
+        /* Riwayat */
+        .history-list {
+            list-style: none;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #334155;
+            font-size: 0.9rem;
+        }
+
+        .history-item:last-child { border-bottom: none; }
+
+        .badge {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-right: 6px;
+        }
+
+        .badge.Dompet { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge.DANA { background: rgba(14, 165, 233, 0.2); color: #38bdf8; }
+
+        .btn-reset {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px;
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 16px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Footer Signature */
+        footer.site-footer {
+            text-align: center;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        footer.site-footer span {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>💰 Celengan Pribadi</h1>
+        <p>Data tersimpan aman khusus di HP/Laptop kamu sendiri</p>
+    </header>
+
+    <!-- Total Tabungan -->
+    <div class="card total-box">
+        <div class="total-label">Total Tabungan Terkumpul</div>
+        <div class="total-amount" id="totalSemua">Rp 0</div>
+    </div>
+
+    <!-- Rincian Dompet & DANA -->
+    <div class="split-grid">
+        <div class="mini-card dompet">
+            <span>💵 Di Dompet</span>
+            <strong id="totalDompet">Rp 0</strong>
+        </div>
+        <div class="mini-card dana">
+            <span>📱 Di DANA</span>
+            <strong id="totalDana">Rp 0</strong>
+        </div>
+    </div>
+
+    <!-- Target / Goals -->
+    <div class="card">
+        <div class="goal-header">
+            <h3 id="goalTitle">🎯 Target: Belum Diatur</h3>
+            <button class="btn-small" onclick="aturGoal()">Atur Goal</button>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="goal-info">
+            <span id="goalPercent">0%</span>
+            <span id="goalTargetText">Target: Rp 0</span>
+        </div>
+    </div>
+
+    <!-- Form Tambah Tabungan -->
+    <div class="card">
+        <h3 style="margin-bottom: 14px; font-size: 1rem;">➕ Catat Tabungan Baru</h3>
+        <div class="form-group">
+            <label>Simpan di mana?</label>
+            <select id="sumberDana">
+                <option value="Dompet">💵 Dompet (Cash)</option>
+                <option value="DANA">📱 DANA (E-Wallet)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Nominal (Contoh: 5000)</label>
+            <input type="number" id="nominalInput" placeholder="Masukkan angka tanpa titik..." min="1">
+        </div>
+        <div class="form-group">
+            <label>Catatan (Opsional)</label>
+            <input type="text" id="catatanInput" placeholder="Misal: Sisa uang jajan">
+        </div>
+        <button class="btn-submit" onclick="tambahTabungan()">Simpan Tabungan</button>
+    </div>
+
+    <!-- Riwayat Nabung -->
+    <div class="card">
+        <h3 style="margin-bottom: 10px; font-size: 1rem;">📜 Riwayat Nabung</h3>
+        <ul class="history-list" id="historyList">
+            <li style="color: #94a3b8; font-size: 0.85rem; text-align: center; padding: 10px;">Belum ada catatan tabungan.</li>
+        </ul>
+        <button class="btn-reset" onclick="resetData()">Reset Semua Data Saya</button>
+    </div>
+
+    <!-- Footer Signature di Tengah Bawah -->
+    <footer class="site-footer">
+        Website made by <span>AlzzXD</span>
+    </div>
+</div>
+
+<script>
+    // Ambil data dari LocalStorage masing-masing device user
+    let dataTabungan = JSON.parse(localStorage.getItem('celengan_user_data')) || {
+        dompet: 0,
+        dana: 0,
+        goalNama: 'Beli Barang Impian',
+        goalTarget: 0,
+        riwayat: []
+    };
+
+    function formatRupiah(angka) {
+        return 'Rp ' + angka.toLocaleString('id-ID');
+    }
+
+    function simpanKeBrowser() {
+        localStorage.setItem('celengan_user_data', JSON.stringify(dataTabungan));
+        updateTampilan();
+    }
+
+    function updateTampilan() {
+        const total = dataTabungan.dompet + dataTabungan.dana;
+        document.getElementById('totalSemua').innerText = formatRupiah(total);
+        document.getElementById('totalDompet').innerText = formatRupiah(dataTabungan.dompet);
+        document.getElementById('totalDana').innerText = formatRupiah(dataTabungan.dana);
+
+        // Update Goal
+        document.getElementById('goalTitle').innerText = '🎯 ' + dataTabungan.goalNama;
+        document.getElementById('goalTargetText').innerText = 'Target: ' + formatRupiah(dataTabungan.goalTarget);
+
+        let persen = 0;
+        if (dataTabungan.goalTarget > 0) {
+            persen = Math.min(100, Math.round((total / dataTabungan.goalTarget) * 100));
+        }
+        document.getElementById('progressBar').style.width = persen + '%';
+        document.getElementById('goalPercent').innerText = persen + '% tercapai';
+
+        // Update Riwayat
+        const listEl = document.getElementById('historyList');
+        listEl.innerHTML = '';
+
+        if (dataTabungan.riwayat.length === 0) {
+            listEl.innerHTML = '<li style="color: #94a3b8; font-size: 0.85rem; text-align: center; padding: 10px;">Belum ada catatan tabungan.</li>';
+            return;
+        }
+
+        dataTabungan.riwayat.slice().reverse().forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'history-item';
+            li.innerHTML = `
+                <div>
+                    <span class="badge ${item.sumber}">${item.sumber}</span>
+                    <span>${item.catatan || 'Nabung'}</span>
+                    <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">${item.tanggal}</div>
+                </div>
+                <strong style="color: #34d399;">+${formatRupiah(item.nominal)}</strong>
+            `;
+            listEl.appendChild(li);
+        });
+    }
+
+    function tambahTabungan() {
+        const sumber = document.getElementById('sumberDana').value;
+        const nominal = parseInt(document.getElementById('nominalInput').value);
+        const catatan = document.getElementById('catatanInput').value.trim();
+
+        if (!nominal || nominal <= 0) {
+            alert('Masukkan nominal yang valid ya, bre!');
+            return;
+        }
+
+        if (sumber === 'Dompet') {
+            dataTabungan.dompet += nominal;
+        } else {
+            dataTabungan.dana += nominal;
+        }
+
+        const waktuSekarang = new Date().toLocaleDateString('id-ID', {
+            day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+
+        dataTabungan.riwayat.push({
+            sumber: sumber,
+            nominal: nominal,
+            catatan: catatan,
+            tanggal: waktuSekarang
+        });
+
+        document.getElementById('nominalInput').value = '';
+        document.getElementById('catatanInput').value = '';
+
+        simpanKeBrowser();
+    }
+
+    function aturGoal() {
+        const namaBaru = prompt('Mau nabung buat beli apa nih?', dataTabungan.goalNama);
+        if (namaBaru === null) return;
+
+        const targetBaru = prompt('Berapa target harganya? (Contoh: 500000)', dataTabungan.goalTarget || '');
+        if (targetBaru === null) return;
+
+        const angkaTarget = parseInt(targetBaru.replace(/[^0-9]/g, ''));
+        if (isNaN(angkaTarget) || angkaTarget <= 0) {
+            alert('Target harus berupa angka lebih dari 0!');
+            return;
+        }
+
+        dataTabungan.goalNama = namaBaru.trim() || 'Target Tabungan';
+        dataTabungan.goalTarget = angkaTarget;
+        simpanKeBrowser();
+    }
+
+    function resetData() {
+        if (confirm('Yakin mau hapus semua catatan tabungan di perangkat ini?')) {
+            localStorage.removeItem('celengan_user_data');
+            dataTabungan = { dompet: 0, dana: 0, goalNama: 'Beli Barang Impian', goalTarget: 0, riwayat: [] };
+            updateTampilan();
+        }
+    }
+
+    // Load pertama kali
+    updateTampilan();
+</script>
+
+</body>
+  </html>
